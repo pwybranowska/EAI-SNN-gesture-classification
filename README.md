@@ -1,4 +1,4 @@
-# EmbeddedAI_SNN_vision_pipeline
+# Gesture recognition with Spiking Neural Network on FPGA
 
 #### Authors
 - Maria Krzyżowska
