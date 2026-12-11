@@ -1,0 +1,6 @@
+torch>=2.0
+snntorch>=0.9.1
+tonic>=1.4
+optuna>=3.5
+numpy
+spikerplus   # generowanie VHDL (etap eksportu)
