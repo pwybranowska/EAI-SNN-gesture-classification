@@ -42,31 +42,27 @@ N_HIDDEN = 128
 N_CLASSES = 11
 
 BATCH_SIZE = 32
-N_EPOCHS = 10          # na start tylko sprawdzamy, ze dziala; docelowo 50+
+N_EPOCHS = 40      # na start tylko sprawdzamy, ze dziala; docelowo 50+
 LR = 1e-3
 READOUT = "mem_avg"
 
 DATA_DIR = "DvsGesture/data"
 CHECKPOINT_DIR = "Trained"
-CHECKPOINT_FILE = "dvs_gesture_state_dict.pt"
+CHECKPOINT_FILE = ""
 OUTPUT_DIR = "output"
 OUTPUT_DEPLOY_DIR = "output_deploy"
 
 # Siatka kwantyzacji przeszukiwana przez spikerplus.Optimizer (pelna siatka!)
 OPTIM_CONFIG = {
-    "weights_bw": {"min": 6, "max": 8},
-    "neurons_bw": {"min": 9, "max": 12},
-    "fp_dec":     {"min": 4, "max": 6},
+    "weights_bw": {"min": 8, "max": 10},
+    "neurons_bw": {"min": 12, "max": 15},
+    "fp_dec":     {"min": 6, "max": 9},
 }
 
-# Wybierz po obejrzeniu tabeli z Optimizera
-FINAL_OPTIM_CONFIG = {
-    "weights_bw": 8,
-    "neurons_bw": 12,
-    "fp_dec":     5,
-}
+# Wybierz po obejrzeniu tabeli z Optimizera (to tylko wartosc startowa)
+FINAL_OPTIM_CONFIG = {"weights_bw": 8, "neurons_bw": 12, "fp_dec": 7}
 
-GENERATE_VHDL = False  # wlacz, gdy kwantyzacja Cie zadowala
+GENERATE_VHDL = True  # wlacz, gdy kwantyzacja Cie zadowala
 
 
 def make_net_config():
@@ -146,6 +142,21 @@ class DvsOptimizer(_AccuracyFix, Optimizer):
     pass
 
 
+def print_weight_stats(snn, fp_values):
+    """Quantizer spikerplus ucina wartosci w strone zera (int64), nie zaokragla:
+    waga o module < 2^-fp staje sie dokladnie 0. Tu widac, ile wag ginie."""
+    for name, layer in snn.layers.items():
+        if "fc" not in name:
+            continue
+        w = layer.weight.detach().abs().flatten().cpu()
+        q = torch.quantile(w[: 2_000_000], torch.tensor([0.5, 0.9, 0.99]))
+        print(f"[{name}] |w|: median={q[0]:.4f} p90={q[1]:.4f} p99={q[2]:.4f} "
+              f"max={w.max():.4f}")
+        for fp in fp_values:
+            zeroed = (w < 2.0 ** -fp).float().mean().item() * 100
+            print(f"    fp_dec={fp}: {zeroed:5.1f}% wag zeruje sie po kwantyzacji")
+
+
 def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
@@ -178,7 +189,14 @@ def main():
         trainer.train(train_loader, test_loader, n_epochs=N_EPOCHS)
         trainer.store(CHECKPOINT_DIR, CHECKPOINT_FILE)
 
-    # 3. Eksploracja kwantyzacji (tabela w logach)
+    # 2b. Punkt odniesienia (float, bez kwantyzacji) + statystyki wag
+    _, float_acc = DvsTrainer(snn, readout_type=READOUT).evaluate(test_loader)
+    print(f"\nFloat baseline (bez kwantyzacji): {float_acc * 100:.2f}%")
+    print_weight_stats(snn, range(OPTIM_CONFIG["fp_dec"]["min"] - 2,
+                                  OPTIM_CONFIG["fp_dec"]["max"] + 1))
+
+    # 3. Eksploracja kwantyzacji (tabela w logach; kolumna Loss jest w skali
+    #    calkowitoprzecinkowej, wiec nieporownywalna z lossem treningu - patrz Accuracy)
     opt = DvsOptimizer(snn, net_config, OPTIM_CONFIG, readout_type=READOUT)
     opt.optimize(test_loader)
 
