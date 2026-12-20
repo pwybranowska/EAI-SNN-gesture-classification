@@ -26,5 +26,6 @@ https://tonic.readthedocs.io/en/main/autoapi/tonic/datasets/dvsgesture/index.htm
  - SNN implementation
  - Hyperparameters optimized with Optuna based on FPGA validation accuracy
  - Plan for the next milestone:
+   - Test how accuracy changes for different number and sizes of hidden layers
 
 <img src="https://media1.tenor.com/m/y4dpQ11IugUAAAAC/pikachu-chair.gif" alt="czikap" width="200">
