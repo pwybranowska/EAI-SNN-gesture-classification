@@ -381,7 +381,7 @@ def main():
         sim_net = generator.generate(functional=True, interface=False)
         # simulation (network_tb.vhd for XSIM/GHDL)
         write_vhdl(sim_net, rm=False, output_dir=f"{OUTPUT_DIR}_{tag}")
-        write_testbench(sim_net, output_dir=f"{OUTPUT_DIR}_{tag}")
+        write_testbench(sim_net, out_dir=f"{OUTPUT_DIR}_{tag}")
         # deployment (Vivado synthesis)
         write_vhdl(generator.generate(functional=False, interface=True),
                    rm=False, output_dir=f"{OUTPUT_DEPLOY_DIR}_{tag}")
