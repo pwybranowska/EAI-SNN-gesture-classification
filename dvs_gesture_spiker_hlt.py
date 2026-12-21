@@ -33,7 +33,7 @@ import numpy as np
 import torch
 
 from spikerplus import Optimizer, NetBuilder, VhdlGenerator, Trainer
-from spikerplus.vhdl import write_vhdl, write_testbench
+from spikerplus.vhdl import write_vhdl, Network_tb
 
 from dvs_gesture_dl_mk import DvsGestureDL
 
@@ -287,6 +287,15 @@ def load_params(path):
     params = dict(DEFAULT_PARAMS)
     params.update(saved["params"])
     return params
+
+
+def write_testbench(net, out_dir):
+    """network_tb.vhd: reads in_spikes.txt, writes out_spikes.txt and neuron_dp_none_v.txt (one row per 'sample')."""
+    tb = Network_tb(net, file_output=True, output_dir=out_dir, file_input=True, input_signal_list=["in_spikes"])
+    # by default the membrane would be written on every clock cycle
+    del tb.architecture.processes["neuron_dp_none_v_w_en_gen"]
+    tb.architecture.bodyCodeHeader.add("neuron_dp_none_v_w_en <= sample;")
+    tb.write_file(output_dir=out_dir)
 
 
 # -----------------------------------------------------------------
