@@ -12,6 +12,11 @@ import sys
 # run("optuna_search.py", "--hidden", hidden, "--n-trials", str(N_TRIALS), "--num-workers", "4")
 # run("dvs_gesture_spiker_hlt.py", "--params", best, "--vhdl", "--num-workers", "4")
 
+
+# później wygenerujemy vhdle
+# python dvs_gesture_spiker_hlt.py --params best_params_128.json --checkpoint Trained/dvs_gesture_128_optimized.pt --vhdl
+
+
 # ARCHS = ["128", "64,64", "32,32,32,32"]
 ARCHS = ["64,64", "32,32,32,32"]
 N_TRIALS = 40
