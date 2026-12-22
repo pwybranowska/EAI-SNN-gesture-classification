@@ -12,7 +12,8 @@ import sys
 # run("optuna_search.py", "--hidden", hidden, "--n-trials", str(N_TRIALS), "--num-workers", "4")
 # run("dvs_gesture_spiker_hlt.py", "--params", best, "--vhdl", "--num-workers", "4")
 
-ARCHS = ["128", "64,64", "32,32,32,32"]
+# ARCHS = ["128", "64,64", "32,32,32,32"]
+ARCHS = ["64,64", "32,32,32,32"]
 N_TRIALS = 40
 PY = sys.executable
 
@@ -31,4 +32,4 @@ for hidden in ARCHS:
     if not os.path.isfile(best):
         run("optuna_search_hlt.py", "--hidden", hidden, "--n-trials", str(N_TRIALS))
 
-    run("dvs_gesture_spiker_hlt.py", "--params", best, "--vhdl")
+    # run("dvs_gesture_spiker_hlt.py", "--params", best, "--vhdl")
