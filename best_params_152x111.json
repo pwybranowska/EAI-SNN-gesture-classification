@@ -1,0 +1,36 @@
+{
+  "params": {
+    "n_hidden": 128,
+    "beta_shift_hidden": 4,
+    "beta_shift_out": 6,
+    "threshold_hidden": 0.8326569535076215,
+    "threshold_out": 1.3966174540131655,
+    "out_reset": "subtract",
+    "train_readout": "spk_count",
+    "lr": 0.0001773937807452002,
+    "weight_decay": 1e-05,
+    "batch_size": 16,
+    "max_shift": 2,
+    "hidden": [
+      152,
+      111
+    ],
+    "beta_shift_h0": 3,
+    "threshold_h0": 0.25340917009591535,
+    "beta_shift_h1": 3,
+    "threshold_h1": 0.8135043443039348
+  },
+  "fixed": {
+    "dt_ms": 10,
+    "n_cycles": 50,
+    "spatial_factor": 0.25,
+    "quant": {
+      "weights_bw": 6,
+      "neurons_bw": 12,
+      "fp_dec": 8
+    }
+  },
+  "val_fpga_accuracy": 0.7621183002348921,
+  "trial": 32,
+  "checkpoint": "optuna_runs_152x111/trial_32.pt"
+}
